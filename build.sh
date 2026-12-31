@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 . ./sdk.sh
-version=2.0
+version=2.1
 app="build/Core 300S.app"
 
 rm -rf build
