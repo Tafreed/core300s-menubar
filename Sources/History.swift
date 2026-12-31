@@ -10,7 +10,8 @@ enum Span: String, CaseIterable, Identifiable {
 
 /// Readings over one span: chart points, and totals weighted by time.
 struct Summary: Equatable {
-    struct Point: Equatable {
+    struct Point: Equatable, Identifiable {
+        var id: Date { time }
         let time: Date
         let pm25: Double?
         let pm25Highest: Int?

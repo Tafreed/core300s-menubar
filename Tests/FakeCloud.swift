@@ -90,7 +90,7 @@ final class FakeCloud: URLProtocol {
         if rateLimited { return ["code": -11_003_000] }
         if body["method"] as? String == "devices" {
             func device(_ id: String, _ type: String) -> [String: Any] {
-                ["cid": id, "deviceName": "Demo purifier", "deviceType": type, "configModule": "demo", "connectionStatus": offline ? "offline" : "online"]
+                ["cid": id, "deviceName": "Demo purifier", "deviceType": type, "configModule": "demo", "currentFirmVersion": "1.0.0", "connectionStatus": offline ? "offline" : "online"]
             }
             return ok(["list": noDevices ? [device("plug", "ESW03-USA")] : [device("plug", "ESW03-USA"), device("a-400", "Core400S"), device(deviceID, "Core300S")]])
         }

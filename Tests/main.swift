@@ -61,7 +61,7 @@ func testHistory() throws {
 @MainActor func testSignIn() async {
     let m = await signedIn("signin")
     check(m.phase == .signedIn && m.connected == true && m.problem == nil, "signing in")
-    check(m.purifier?.model == "Core300S" && m.reading?.pm25 == 8 && m.reading?.filterLife == 72, "finds the Core 300S and reads it")
+    check(m.purifier?.model == "Core300S" && m.purifier?.firmware == "1.0.0" && m.reading?.pm25 == 8 && m.reading?.filterLife == 72, "finds the Core 300S and reads it")
     check(abs((m.timerEnd ?? .distantPast).timeIntervalSinceNow - 5400) < 5, "reads the timer")
     for _ in 0..<5 { await m.poll() }
     check(Set(FakeCloud.questions) == ["getPurifierStatus", "getTimer"], "only ever reads, never sends a command")

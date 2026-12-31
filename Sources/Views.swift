@@ -171,7 +171,7 @@ struct Dashboard: View {
                 Now(monitor: monitor).fixedSize(horizontal: false, vertical: true)
                 Picker("Time range", selection: $span) { ForEach(Span.allCases) { Text($0.rawValue).tag($0) } }
                     .pickerStyle(.segmented).labelsHidden().fixedSize().padding(.top, 8)
-                if let summary { SummaryView(summary: summary) }
+                if let summary { SummaryView(summary: summary).equatable() }
             }
             .padding(20)
         }
@@ -225,6 +225,7 @@ private struct Now: View {
                     detail("Display", r?.displayOn.map { $0 ? "On" : "Off" })
                     detail("Child lock", r?.childLock.map { $0 ? "On" : "Off" })
                     detail("Auto preference", r?.autoPreference)
+                    if let firmware = monitor.purifier?.firmware { detail("Firmware", firmware) }
                 }
                 .font(.callout)
             }
@@ -287,9 +288,13 @@ extension AQI {
     }
 }
 
-private struct SummaryView: View {
+/// Compared by its data, so new live readings don't redraw charts that haven't changed.
+private struct SummaryView: View, Equatable {
     let summary: Summary
     @State private var hovered: Date?
+    @State private var showsTable = false
+
+    static func == (a: SummaryView, b: SummaryView) -> Bool { a.summary == b.summary }
 
     var body: some View {
         HStack(spacing: 16) {
@@ -316,6 +321,13 @@ private struct SummaryView: View {
         }
         if !summary.ratingSeconds.isEmpty {
             Card(title: "Time at each air quality level", note: "As rated by the purifier, while on") { ratings }
+        }
+        if summary.recordedSeconds > 0 {
+            Card(title: "Recorded values") {
+                DisclosureGroup("Show as table", isExpanded: $showsTable) {
+                    if showsTable { ReadingsTable(summary: summary).frame(height: 320).padding(.top, 6) }
+                }
+            }
         }
     }
 
@@ -347,6 +359,21 @@ private struct SummaryView: View {
         let minutes = Int((Double(seconds) / 60).rounded())
         if minutes < 60 { return "\(minutes) min" }
         return minutes < 48 * 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes / 60) h"
+    }
+}
+
+/// The charts' values as text, newest first.
+struct ReadingsTable: View {
+    let summary: Summary
+
+    var body: some View {
+        Table(summary.points.filter { $0.pm25 != nil || $0.fanStep != nil }.reversed()) {
+            TableColumn("Time") { Text(SummaryView.moment($0.time)) }
+            TableColumn("Average PM2.5") { Text($0.pm25.map { $0.formatted(.number.precision(.fractionLength(0...1))) } ?? "–") }
+            TableColumn("Highest PM2.5") { Text($0.pm25Highest.map(String.init) ?? "–") }
+            TableColumn("Fan") { Text($0.fanStep.map(Reading.fanTitle) ?? "–") }
+        }
+        .monospacedDigit()
     }
 }
 

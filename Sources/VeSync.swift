@@ -18,6 +18,7 @@ struct Purifier: Equatable {
     let module: String
     let name: String
     let model: String
+    let firmware: String?
 }
 
 /// VeSync asked for a second factor.
@@ -161,7 +162,8 @@ final class VeSync: NSObject, URLSessionTaskDelegate {
             guard let id = Reply.text(item["cid"]), let module = Reply.text(item["configModule"]),
                   let model = Reply.text(item["deviceType"]), families.contains(where: model.hasPrefix) else { return nil }
             let name = Reply.text(item["deviceName"]) ?? "Air purifier"
-            return (Purifier(id: id, module: module, name: String(name.prefix(60)), model: model),
+            let firmware = Reply.text(item["currentFirmVersion"]).map { String($0.prefix(20)) }
+            return (Purifier(id: id, module: module, name: String(name.prefix(60)), model: model, firmware: firmware),
                     Reply.text(item["connectionStatus"]) != "offline")
         }.sorted { a, b in
             func rank(_ p: Purifier) -> Int { p.model.hasPrefix("Core300S") || p.model.hasPrefix("LAP-C30") ? 0 : 1 }
