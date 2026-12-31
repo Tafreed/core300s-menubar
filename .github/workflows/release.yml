@@ -1,0 +1,25 @@
+# Pushing a tag such as v1.0 tests the code, builds the app and publishes a release with the zip.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-latest # Apple silicon
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install uv
+      - name: Test
+        run: |
+          uv venv --python '>=3.12' .venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+          .venv/bin/python -m unittest
+      - name: Build
+        run: ./menubar/build.sh --zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" menubar/build/*.zip --title "Core 300S $GITHUB_REF_NAME" --notes "Download **Core-300S-arm64.zip** (Apple silicon, macOS 14 or later), then follow the [install steps](https://github.com/$GITHUB_REPOSITORY#install). macOS blocks the app the first time you open it, because it isn't notarized by Apple."

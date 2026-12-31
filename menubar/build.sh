@@ -60,7 +60,8 @@ wait $swift_job
 cp build/core300s "$app/Contents/MacOS/"
 codesign --force --sign - "$app" 2>/dev/null
 codesign --verify --strict "$app"
-if grep -rlaF -e "$HOME" -e "$(id -un)" "$app"; then
+# (GitHub's build machines have nothing personal on them, and their user name is a common word.)
+if [ -z "$CI" ] && grep -rlaF -e "$HOME" -e "$(id -un)" "$app"; then
   echo "The files above contain your home folder or user name; not safe to share." >&2
   exit 1
 fi
