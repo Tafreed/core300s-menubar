@@ -1,4 +1,2 @@
+build/
 .venv/
-data/
-__pycache__/
-menubar/build/
