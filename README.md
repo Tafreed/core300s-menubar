@@ -1,22 +1,47 @@
+<div align="center">
+
 # Core 300S for macOS
 
-A small menu bar app and dashboard for the Levoit Core 300S air purifier.
+**Your Levoit air purifier's readings, right in the Mac menu bar.**
 
-![The menu bar item on light and dark backgrounds: AQI 82, PM2.5 26, fan on Auto](docs/menubar.png)
+[![Release](https://img.shields.io/github/v/release/Tafreed/core300s-menubar)](https://github.com/Tafreed/core300s-menubar/releases/latest)
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
+[![MIT license](https://img.shields.io/github/license/Tafreed/core300s-menubar)](LICENSE)
 
-- **Menu bar:** AQI, PM2.5, fan and filter life. You choose which ones to show.
-- **Dashboard:** live readings, plus PM2.5 and fan speed over the last hour, 24 hours, 7 days or 30 days.
-- **View only:** it never changes the purifier's settings.
+[Install](#install) · [Dashboard](#dashboard) · [Privacy](#your-account-and-data) · [How it works](#how-it-works) · [Build it yourself](#build-it-yourself)
 
-This is an unofficial project, not affiliated with or endorsed by Levoit or VeSync.
+<img src="docs/hero.jpg" alt="The menu bar item showing AQI 44, PM2.5 8 and fan on Auto, with its menu open on the choice of metrics to show" width="900">
+
+<sub>Illustration with simulated readings</sub>
+
+</div>
+
+## What you get
+
+| | |
+|---|---|
+| 🍃 **At a glance** | AQI, PM2.5, fan and filter life in the menu bar. You choose which ones to show. |
+| 📈 **History** | PM2.5 and fan speed over the last hour, 24 hours, 7 days or 30 days. |
+| 🔌 **Honest when offline** | The numbers disappear when the purifier isn't connected, so you never see old ones by mistake. |
+| 🔒 **Private** | No analytics. Your history stays on your Mac and your password is never saved. |
+| 👀 **View only** | It never changes the purifier's settings. |
+
+## Dashboard
+
+Choose **Open Dashboard** in the menu. It follows your Mac's light or dark mode.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
+  <img src="docs/dashboard-light.png" alt="Dashboard with current PM2.5, fan, filter life and settings, 24-hour average, peak and running time, and a PM2.5 chart" width="900">
+</picture>
 
 ## Install
 
 You need a Mac with Apple silicon, macOS 14 or later, and a Core 300S already set up in the VeSync app. For an Intel Mac, [build it yourself](#build-it-yourself).
 
-1. Download `Core-300S-arm64.zip` from [Releases](../../releases/latest) and unzip it.
-2. Move **Core 300S** to your Applications folder.
-3. Open it. The app isn't notarized by Apple, so macOS blocks it the first time. Go to System Settings → Privacy & Security, scroll down, and click **Open Anyway**.
+1. Download **Core-300S-arm64.zip** from the [latest release](https://github.com/Tafreed/core300s-menubar/releases/latest) and unzip it.
+2. Move **Core 300S** to your Applications folder and open it.
+3. macOS blocks it the first time, because it isn't notarized by Apple. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
 4. Click the fan icon in the menu bar, choose **Open Dashboard**, and sign in with your VeSync account.
 
 It opens at login from then on. You can turn that off in its menu.
@@ -30,6 +55,17 @@ To remove it, quit it and delete the app and `~/Library/Application Support/Core
 - There is no analytics. The app contacts only VeSync, and its local server answers only your own Mac.
 
 ## How it works
+
+```mermaid
+flowchart LR
+  P[Core 300S] -- Wi-Fi --> V[VeSync cloud]
+  V -- HTTPS --> S
+  subgraph M[Your Mac]
+    S[Local server] --> H[(History)]
+    S --> B[Menu bar]
+    S --> D[Dashboard]
+  end
+```
 
 The purifier reports to VeSync's cloud over Wi-Fi, and the app reads it from there with [pyvesync](https://github.com/webdjoe/pyvesync). A Swift app draws the menu bar item, and a small Python server inside it talks to VeSync, keeps the history and serves the dashboard at `http://127.0.0.1:8300`.
 
@@ -64,6 +100,10 @@ Tests use a simulated VeSync cloud, so they need no account either. Run `./run.s
 ./menubar/test.sh
 ```
 
+To publish a new version, push a tag such as `v1.1`. GitHub then tests the code, builds the app and publishes the zip.
+
 ## License
 
 [MIT](LICENSE). The downloadable app also contains Python and the packages it uses, under their own licenses, which are included inside the app.
+
+This is an unofficial project, not affiliated with or endorsed by Levoit or VeSync.
